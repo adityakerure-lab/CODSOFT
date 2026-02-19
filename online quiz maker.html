@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title> Quiz Maker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.container{
+    background:white;
+    width:95%;
+    max-width:600px;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+h2{
+    text-align:center;
+    color:#764ba2;
+    margin-bottom:15px;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:none;
+    border-radius:8px;
+    background: linear-gradient(45deg,#ff6a00,#ee0979);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+    opacity:0.9;
+}
+
+input, textarea, select{
+    width:100%;
+    padding:8px;
+    margin:6px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+.quiz-card{
+    background:#f4f4f4;
+    padding:12px;
+    border-radius:8px;
+    margin:8px 0;
+}
+
+.hidden{
+    display:none;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🌟 Online Quiz Maker 🌟</h2>
+
+<!-- Home -->
+<div id="home">
+    <button onclick="showRegister()">Register</button>
+    <button onclick="showLogin()">Login</button>
+</div>
+
+<!-- Register -->
+<div id="register" class="hidden">
+    <input type="text" id="regUser" placeholder="Username">
+    <input type="password" id="regPass" placeholder="Password">
+    <button onclick="register()">Register</button>
+    <button onclick="goHome()">Back</button>
+</div>
+
+<!-- Login -->
+<div id="login" class="hidden">
+    <input type="text" id="logUser" placeholder="Username">
+    <input type="password" id="logPass" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <button onclick="goHome()">Back</button>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard" class="hidden">
+    <h3 id="welcomeUser"></h3>
+    <button onclick="showCreate()">Create Quiz</button>
+    <button onclick="showQuizzes()">Take Quiz</button>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- Create Quiz -->
+<div id="createQuiz" class="hidden">
+    <input type="text" id="quizTitle" placeholder="Quiz Title">
+    <textarea id="question" placeholder="Enter Question"></textarea>
+    <input type="text" id="opt1" placeholder="Option 1">
+    <input type="text" id="opt2" placeholder="Option 2">
+    <input type="text" id="opt3" placeholder="Option 3">
+    <input type="text" id="opt4" placeholder="Option 4">
+    <select id="correct">
+        <option value="0">Correct: Option 1</option>
+        <option value="1">Correct: Option 2</option>
+        <option value="2">Correct: Option 3</option>
+        <option value="3">Correct: Option 4</option>
+    </select>
+    <button onclick="saveQuiz()">Save Quiz</button>
+    <button onclick="goDashboard()">Back</button>
+</div>
+
+<!-- Quiz List -->
+<div id="quizList" class="hidden">
+    <h3>Available Quizzes</h3>
+    <div id="list"></div>
+    <button onclick="goDashboard()">Back</button>
+</div>
+
+<!-- Take Quiz -->
+<div id="takeQuiz" class="hidden">
+    <h3 id="quizName"></h3>
+    <div id="quizArea"></div>
+</div>
+
+</div>
+
+<script>
+let currentUser = null;
+let quizzes = JSON.parse(localStorage.getItem("quizzes")) || [];
+
+function hideAll(){
+    document.querySelectorAll(".container > div")
+    .forEach(div => div.classList.add("hidden"));
+}
+
+function goHome(){
+    hideAll();
+    document.getElementById("home").classList.remove("hidden");
+}
+
+function showRegister(){
+    hideAll();
+    document.getElementById("register").classList.remove("hidden");
+}
+
+function showLogin(){
+    hideAll();
+    document.getElementById("login").classList.remove("hidden");
+}
+
+function register(){
+    localStorage.setItem(regUser.value, regPass.value);
+    alert("Registered Successfully!");
+    goHome();
+}
+
+function login(){
+    if(localStorage.getItem(logUser.value) === logPass.value){
+        currentUser = logUser.value;
+        document.getElementById("welcomeUser").innerText = "Welcome " + currentUser;
+        hideAll();
+        document.getElementById("dashboard").classList.remove("hidden");
+    } else alert("Invalid Login");
+}
+
+function logout(){
+    currentUser = null;
+    goHome();
+}
+
+function showCreate(){
+    hideAll();
+    document.getElementById("createQuiz").classList.remove("hidden");
+}
+
+function goDashboard(){
+    hideAll();
+    document.getElementById("dashboard").classList.remove("hidden");
+}
+
+function saveQuiz(){
+    let quiz = {
+        title: quizTitle.value,
+        question: question.value,
+        options: [opt1.value,opt2.value,opt3.value,opt4.value],
+        correct: correct.value
+    };
+    quizzes.push(quiz);
+    localStorage.setItem("quizzes", JSON.stringify(quizzes));
+    alert("Quiz Saved!");
+    goDashboard();
+}
+
+function showQuizzes(){
+    hideAll();
+    document.getElementById("quizList").classList.remove("hidden");
+    let list = document.getElementById("list");
+    list.innerHTML="";
+    quizzes.forEach((q,index)=>{
+        list.innerHTML+=`
+        <div class="quiz-card">
+        <strong>${q.title}</strong>
+        <button onclick="startQuiz(${index})">Start</button>
+        </div>`;
+    });
+}
+
+function startQuiz(index){
+    hideAll();
+    document.getElementById("takeQuiz").classList.remove("hidden");
+    let quiz = quizzes[index];
+    document.getElementById("quizName").innerText = quiz.title;
+    let area=document.getElementById("quizArea");
+    area.innerHTML=`<p>${quiz.question}</p>`;
+    quiz.options.forEach((opt,i)=>{
+        area.innerHTML+=`<input type="radio" name="ans" value="${i}"> ${opt}<br>`;
+    });
+    area.innerHTML+=`<button onclick="submitQuiz(${index})">Submit</button>`;
+}
+
+function submitQuiz(index){
+    let selected=document.querySelector('input[name="ans"]:checked');
+    if(!selected){alert("Select answer");return;}
+    let quiz=quizzes[index];
+    let result = selected.value==quiz.correct?"🎉 Correct!":"❌ Wrong!";
+    document.getElementById("quizArea").innerHTML=
+    `<h3>${result}</h3>
+     <p>Correct Answer: ${quiz.options[quiz.correct]}</p>
+     <button onclick="goDashboard()">Back</button>`;
+}
+</script>
+
+</body>
+</html>
